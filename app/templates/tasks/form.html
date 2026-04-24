@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}{% if task %}编辑任务{% else %}新增任务{% endif %} - 任务管理系统{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('tasks.list') }}">任务列表</a></li>
+        {% if task %}
+        <li class="breadcrumb-item"><a href="{{ url_for('tasks.detail', task_id=task.id) }}">任务详情</a></li>
+        <li class="breadcrumb-item active">编辑任务</li>
+        {% else %}
+        <li class="breadcrumb-item active">新增任务</li>
+        {% endif %}
+    </ol>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header {% if task %}bg-warning{% else %}bg-success{% endif %} text-white">
+                <h4 class="mb-0">
+                    <i class="bi bi-{% if task %}pencil-square{% else %}plus-circle{% endif %} me-2"></i>
+                    {% if task %}编辑任务{% else %}新增任务{% endif %}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">
+                            任务标题 <span class="text-danger">*</span>
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-card-heading"></i></span>
+                            <input type="text" class="form-control" id="title" name="title" 
+                                   value="{{ task.title if task else '' }}" required
+                                   placeholder="请输入任务标题">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">任务描述</label>
+                        <div class="input-group">
+                            <span class="input-group-text align-self-start"><i class="bi bi-file-text"></i></span>
+                            <textarea class="form-control" id="description" name="description" 
+                                      rows="4" placeholder="请输入任务描述">{{ task.description if task else '' }}</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="priority" class="form-label">优先级</label>
+                            <select class="form-select" id="priority" name="priority">
+                                <option value="low" {% if task and task.priority == 'low' %}selected{% endif %}>低</option>
+                                <option value="medium" {% if not task or task.priority == 'medium' %}selected{% endif %}>中</option>
+                                <option value="high" {% if task and task.priority == 'high' %}selected{% endif %}>高</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="status" class="form-label">状态</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="pending" {% if not task or task.status == 'pending' %}selected{% endif %}>待处理</option>
+                                <option value="in_progress" {% if task and task.status == 'in_progress' %}selected{% endif %}>进行中</option>
+                                <option value="completed" {% if task and task.status == 'completed' %}selected{% endif %}>已完成</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-4 mb-3">
+                            <label for="deadline" class="form-label">截止日期</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-calendar"></i></span>
+                                <input type="date" class="form-control" id="deadline" name="deadline"
+                                       value="{{ task.deadline.strftime('%Y-%m-%d') if task and task.deadline else '' }}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        {% if task %}
+                        <a href="{{ url_for('tasks.detail', task_id=task.id) }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>返回
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('tasks.list') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-1"></i>返回
+                        </a>
+                        {% endif %}
+                        <button type="submit" class="btn {% if task %}btn-warning{% else %}btn-success{% endif %}">
+                            <i class="bi bi-{% if task %}check-circle{% else %}plus-circle{% endif %} me-1"></i>
+                            {% if task %}保存修改{% else %}创建任务{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

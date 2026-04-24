@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+
+{% block title %}{{ task.title }} - 任务管理系统{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('tasks.list') }}">任务列表</a></li>
+        <li class="breadcrumb-item active">任务详情</li>
+    </ol>
+</nav>
+
+<div class="card shadow">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0"><i class="bi bi-card-text me-2"></i>任务详情</h4>
+        <div class="btn-group">
+            <a href="{{ url_for('tasks.edit', task_id=task.id) }}" class="btn btn-outline-light">
+                <i class="bi bi-pencil me-1"></i>编辑
+            </a>
+            <button type="button" class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                <i class="bi bi-trash me-1"></i>删除
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h2 class="mb-3">{{ task.title }}</h2>
+                <div class="mb-3">
+                    <span class="me-3">
+                        <strong>状态：</strong>
+                        {% if task.status == 'pending' %}
+                        <span class="badge bg-secondary">待处理</span>
+                        {% elif task.status == 'in_progress' %}
+                        <span class="badge bg-info">进行中</span>
+                        {% elif task.status == 'completed' %}
+                        <span class="badge bg-success">已完成</span>
+                        {% endif %}
+                    </span>
+                    <span class="me-3">
+                        <strong>优先级：</strong>
+                        {% if task.priority == 'low' %}
+                        <span class="badge bg-outline-secondary border">低</span>
+                        {% elif task.priority == 'medium' %}
+                        <span class="badge bg-warning text-dark">中</span>
+                        {% elif task.priority == 'high' %}
+                        <span class="badge bg-danger">高</span>
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-4 text-md-end">
+                {% if task.status != 'completed' %}
+                <div class="btn-group">
+                    {% if task.status != 'pending' %}
+                    <a href="{{ url_for('tasks.update_status', task_id=task.id, new_status='pending') }}" 
+                       class="btn btn-outline-secondary">待处理</a>
+                    {% endif %}
+                    {% if task.status != 'in_progress' %}
+                    <a href="{{ url_for('tasks.update_status', task_id=task.id, new_status='in_progress') }}" 
+                       class="btn btn-outline-info">进行中</a>
+                    {% endif %}
+                    {% if task.status != 'completed' %}
+                    <a href="{{ url_for('tasks.update_status', task_id=task.id, new_status='completed') }}" 
+                       class="btn btn-outline-success">已完成</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <hr>
+        
+        <div class="row">
+            <div class="col-md-8">
+                <h5 class="text-muted mb-3"><i class="bi bi-file-text me-2"></i>任务描述</h5>
+                <div class="mb-4">
+                    {% if task.description %}
+                    <p class="lead">{{ task.description }}</p>
+                    {% else %}
+                    <p class="text-muted"><em>暂无描述</em></p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-info-circle me-2"></i>任务信息</h5>
+                        <table class="table table-borderless table-sm">
+                            <tr>
+                                <td class="text-muted">创建人</td>
+                                <td>
+                                    {% if task.author %}
+                                    {{ task.author.username }}
+                                    {% else %}
+                                    <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">创建时间</td>
+                                <td>{{ task.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">最后更新</td>
+                                <td>{{ task.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">截止日期</td>
+                                <td>
+                                    {% if task.deadline %}
+                                    {{ task.deadline.strftime('%Y-%m-%d') }}
+                                        {% set days_left = (task.deadline - task.deadline.now()).days %}
+                                        {% if days_left < 0 and task.status != 'completed' %}
+                                        <span class="text-danger">(已过期)</span>
+                                        {% elif days_left <= 3 and days_left >= 0 and task.status != 'completed' %}
+                                        <span class="text-warning">({{ days_left }}天)</span>
+                                        {% endif %}
+                                    {% else %}
+                                    <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <hr>
+        
+        <div class="d-flex justify-content-between">
+            <a href="{{ url_for('tasks.list') }}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left me-1"></i>返回列表
+            </a>
+            <div>
+                <a href="{{ url_for('tasks.edit', task_id=task.id) }}" class="btn btn-primary">
+                    <i class="bi bi-pencil me-1"></i>编辑任务
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">确认删除</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                确定要删除任务 <strong>"{{ task.title }}"</strong> 吗？此操作不可撤销。
+            </div>
+            <div class="modal-footer">
+                <form action="{{ url_for('tasks.delete', task_id=task.id) }}" method="POST">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-danger">确认删除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
