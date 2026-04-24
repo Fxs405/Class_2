@@ -59,35 +59,26 @@
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th style="width: 50px;">#</th>
-                    <th style="width: 300px;">任务标题</th>
-                    <th>状态</th>
-                    <th>优先级</th>
-                    <th>截止日期</th>
-                    <th>创建时间</th>
+                    <th style="width: 60px;">序号</th>
+                    <th style="width: 280px;">任务标题</th>
+                    <th style="width: 100px;">优先级</th>
+                    <th style="width: 110px;">截止日期</th>
+                    <th>状态操作</th>
                     <th style="width: 180px;">操作</th>
                 </tr>
             </thead>
             <tbody>
                 {% for task in tasks.items %}
+                {% set row_num = (tasks.page - 1) * tasks.per_page + loop.index %}
                 <tr>
-                    <td>{{ task.id }}</td>
+                    <td class="fw-bold text-primary">{{ row_num }}</td>
                     <td>
                         <a href="{{ url_for('tasks.detail', task_id=task.id) }}" class="text-decoration-none">
                             <div class="fw-bold text-dark">{{ task.title }}</div>
-                            <div class="text-muted small text-truncate" style="max-width: 300px;">
+                            <div class="text-muted small text-truncate" style="max-width: 280px;">
                                 {% if task.description %}{{ task.description }}{% else %}<em>无描述</em>{% endif %}
                             </div>
                         </a>
-                    </td>
-                    <td>
-                        {% if task.status == 'pending' %}
-                        <span class="badge bg-secondary">待处理</span>
-                        {% elif task.status == 'in_progress' %}
-                        <span class="badge bg-info">进行中</span>
-                        {% elif task.status == 'completed' %}
-                        <span class="badge bg-success">已完成</span>
-                        {% endif %}
                     </td>
                     <td>
                         {% if task.priority == 'low' %}
@@ -102,18 +93,36 @@
                         {% if task.deadline %}
                             {% set days_left = (task.deadline - task.deadline.now()).days %}
                             {% if days_left < 0 and task.status != 'completed' %}
-                            <span class="text-danger">{{ task.deadline.strftime('%Y-%m-%d') }} (已过期)</span>
+                            <span class="text-danger small">{{ task.deadline.strftime('%Y-%m-%d') }}</span>
+                            <br><span class="text-danger small">(已过期)</span>
                             {% elif days_left <= 3 and days_left >= 0 and task.status != 'completed' %}
-                            <span class="text-warning">{{ task.deadline.strftime('%Y-%m-%d') }} ({{ days_left }}天)</span>
+                            <span class="text-warning small">{{ task.deadline.strftime('%Y-%m-%d') }}</span>
+                            <br><span class="text-warning small">({{ days_left }}天)</span>
                             {% else %}
-                            <span class="text-muted">{{ task.deadline.strftime('%Y-%m-%d') }}</span>
+                            <span class="text-muted small">{{ task.deadline.strftime('%Y-%m-%d') }}</span>
                             {% endif %}
                         {% else %}
                         <span class="text-muted">—</span>
                         {% endif %}
                     </td>
-                    <td class="text-muted small">
-                        {{ task.created_at.strftime('%Y-%m-%d %H:%M') }}
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a href="{{ url_for('tasks.update_status', task_id=task.id, new_status='pending') }}" 
+                               class="btn {% if task.status == 'pending' %}btn-secondary active{% else %}btn-outline-secondary{% endif %}"
+                               title="标记为待处理">
+                                <i class="bi bi-clock"></i> 待处理
+                            </a>
+                            <a href="{{ url_for('tasks.update_status', task_id=task.id, new_status='in_progress') }}" 
+                               class="btn {% if task.status == 'in_progress' %}btn-info active{% else %}btn-outline-info{% endif %}"
+                               title="标记为进行中">
+                                <i class="bi bi-play"></i> 进行中
+                            </a>
+                            <a href="{{ url_for('tasks.update_status', task_id=task.id, new_status='completed') }}" 
+                               class="btn {% if task.status == 'completed' %}btn-success active{% else %}btn-outline-success{% endif %}"
+                               title="标记为已完成">
+                                <i class="bi bi-check"></i> 已完成
+                            </a>
+                        </div>
                     </td>
                     <td>
                         <div class="btn-group" role="group">

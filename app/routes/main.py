@@ -9,3 +9,4 @@ def index():
     if current_user.is_authenticated:
         return redirect(url_for('tasks.list'))
     return redirect(url_for('auth.login'))
+    
